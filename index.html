@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>استمارة زيارة صفية ذكية</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+<style>
+body{background:#EEF3FA;font-family:'Cairo',Tahoma,Arial;margin:0;}
+.official-head{text-align:center;padding:14px 0 2px 0;background:linear-gradient(90deg,#2E7DDE,#7BD8FF 80%);color:#fff;border-bottom:4px solid #31B6FF;margin-bottom:7px;display:block;}
+.official-head h1{font-size:19px;margin:7px 0 0 0;color:#fff;font-weight:900;letter-spacing:2px;}
+.official-head .flex-head{display:flex;flex-direction:column;align-items:center;gap:5px;}
+#schoolLogo{height:60px;max-width:120px;border-radius:12px;border:2px solid #06a;margin-bottom:6px;}
+#eduName,#schoolName{background:transparent;text-align:center;border:none;font-size:16px;font-weight:bold;color:#fff;width:100%;outline:none;}
+#eduName:focus,#schoolName:focus{background:#e6f9ff;color:#1976d2;}
+#logoEditBtn{padding:6px 15px;background:#2186f3;color:#fff;border:none;border-radius:8px;}
+.container{max-width:700px;margin:18px auto;background:#fff;padding:19px 10px 10px 10px;border-radius:13px;box-shadow:0 3px 22px #bdd1ed57;display:block;}
+.progress-wrap{margin:18px 0 11px 0;}
+.progressbar{background:#deeaff;border-radius:16px;height:18px;width:100%;overflow:hidden;}
+#progressInner{height:100%;width:0%;background:linear-gradient(90deg,#1976d2,#58e3fc,#31B8FC);transition:width 0.6s;}
+#progressText{text-align:center;margin-top:3px;font-size:14px;}
+fieldset{background:#f7fbff;border:1.1px solid #b8d2fa;border-radius:9px;padding:12px 9px;margin-bottom:13px;}
+.legend-main{color:#2196f3;font-size:16px;font-weight:bold;}
+.criteria-block{margin-bottom:12px;}
+.criteria-item{padding:8px 12px;display:block;background:#FCFEFF;border:1px solid #e4e8f5;border-radius:9px;margin-bottom:7px;}
+.criteria-label{font-size:15.2px;color:#173F68;font-weight:900;}
+.subs-list{margin:5px 0 0 0;padding-right:15px;}
+.subs-list li{font-size:14px;color:#347;position:relative;display:block;margin-bottom:7px;}
+.criteria-desc{display:block;color:#196fa8;font-size:13px;margin-top:3px;margin-right:20px;}
+.score-dot{display:inline-block;width:15px;height:15px;margin:0 6px 0 0;border-radius:50%;border:1.5px solid #bbb;vertical-align:middle;transition:background 0.3s,border 0.3s;}
+input[type="number"]{width:43px;padding:5px;font-size:14px;border:1px solid #8ed0f8;border-radius:6px;}
+.shahid-inp{margin-top:4px;}
+input[type="file"]{font-size:12px;}
+button{padding:8px 16px;margin:3px 6px;font-size:15px;border-radius:7px;border:none;cursor:pointer;background:#2186f3;color:#fff;}
+.btn-bad{background:#d32f2f;}
+.btn-ok{background:#28a745;}
+.btn-yel{background:#ffc107;color:#222;}
+textarea{width:97%;min-height:130px;padding:8px 7px;font-size:15px;border-radius:7px;border:1.1px solid #90caf9;resize:vertical;margin-top:7px;margin-bottom:7px;line-height:1.7;white-space:pre-wrap;overflow:auto;}
+.textarea-print{min-height:130px;padding:8px 7px;font-size:15px;border-radius:7px;border:1.1px solid #90caf9;margin-bottom:7px;background:#f7fbff;white-space:pre-wrap;line-height:1.7;}
+.summaryBox{background:#e9fff2;margin-top:15px;padding:14px 12px;border-radius:7px;display:none;}
+.tooltip{display:none;}
+input[type="number"]:focus{outline:2px solid #2196f3;}
+@media(max-width:760px){.container{padding:5px 2px;}.official-head h1{font-size:15px;}}
+</style>
+</head>
+<body dir="rtl">
+<div class="official-head" id="mainHeader" style="display:block;">
+  <div class="flex-head">
+    <input type="file" id="logoInp" accept="image/*" style="display:none;" onchange="changeLogo(event)">
+    <img id="schoolLogo" src="https://cdn-icons-png.flaticon.com/512/167/167707.png" alt="شعار المدرسة">
+    <button id="logoEditBtn" type="button" onclick="document.getElementById('logoInp').click();">تغيير الشعار</button>
+    <input id="eduName" value="إدارة التعليم بالمنطقة الشرقية">
+    <input id="schoolName" value="مدرسة متوسطة القادسية">
+    <h1>استمارة زيارة صفية ذكية</h1>
+  </div>
+</div>
+<div class="container" id="mainContainer">
+  <div class="progress-wrap">
+    <div class="progressbar"><div id="progressInner"></div></div>
+    <div id="progressText">0% مكتمل</div>
+  </div>
+  <form id="visitForm" autocomplete="off">
+    <fieldset><legend class="legend-main">البيانات العامة</legend>
+      <div class="form-group"><label>اسم المعلم</label><input id="teacherName" required></div>
+      <div class="form-group"><label>اسم الزائر</label><input id="visitorName" required></div>
+      <div class="form-group"><label>تاريخ الزيارة</label><input type="date" id="visitDate" required></div>
+      <div class="form-group" style="display:flex;gap:15px;">
+        <div style="flex:1">
+          <label>الصف/الفصل</label>
+          <input id="className">
+        </div>
+        <div style="flex:1">
+          <label>عنوان الدرس</label>
+          <input id="lessonTitle">
+        </div>
+      </div>
+      <div class="form-group" style="display:flex;gap:12px;">
+        <div style="flex:1">
+          <label>المادة</label>
+          <input id="subject">
+        </div>
+        <div style="flex:1">
+          <label>نوع الزيارة</label>
+          <select id="visitType" required>
+            <option value="">اختر النوع</option>
+            <option value="فنية">فنية</option>
+            <option value="علاجية">علاجية</option>
+            <option value="تشخيصية">تشخيصية</option>
+          </select>
+        </div>
+      </div>
+    </fieldset>
+    <fieldset><legend class="legend-main">بنود التقييم</legend>
+      <div class="criteria-block" id="criteriaBlock"></div>
+    </fieldset>
+    <fieldset><legend class="legend-main">ملاحظات وتوصيات</legend>
+      <div class="form-group"><label>ملخص المعلم الذاتي</label><textarea id="selfEval"></textarea></div>
+      <div class="form-group"><label>ملاحظات الإدارة</label><textarea id="adminNote"></textarea></div>
+      <div class="form-group"><label>توصيات للإدارة أو المعلم</label><textarea id="recommend"></textarea></div>
+    </fieldset>
+    <div style="display:flex;justify-content:space-between;margin:22px 0 0 0;gap:15px;">
+      <div style="flex:1;text-align:right;"><label>اسم المعلم:</label><input id="finalTeacherName" style="width:130px;"></div>
+      <div style="flex:1;text-align:left;">
+        <label>توقيع المعلم:</label>
+        <canvas id="signTeacher" width="110" height="40" style="border:1px solid #aaa;vertical-align:middle; background:#fafcfb;border-radius:5px;"></canvas>
+        <button type="button" onclick="clearSignature('signTeacher')" style="font-size:11px;margin:0;">مسح</button>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin:15px 0 15px 0;">
+      <div style="flex:1;text-align:right;">
+        <label>وكيل المدرسة:</label>
+        <input id="schoolDeputy" style="width:130px;" value="مصطفى بن أحمد بوحسن">
+      </div>
+      <div style="flex:1;text-align:left;">
+        <label>مدير المدرسة:</label>
+        <input id="schoolManager" style="width:130px;" value="يوسف بن أحمد الزقعان">
+      </div>
+    </div>
+    <div style="display:flex;justify-content:center;gap:15px;">
+      <label>توقيع الزائر:</label>
+      <canvas id="signVisitor" width="110" height="40" style="border:1px solid #aaa;vertical-align:middle; background:#fafcfb;border-radius:5px;"></canvas>
+      <button type="button" onclick="clearSignature('signVisitor')" style="font-size:11px;margin:0;">مسح</button>
+    </div>
+    <div id="qrWrap" style="margin-top:8px;text-align:center;"></div>
+    <div style="text-align:center;">
+      <button type="button" class="btn-ok" onclick="generateQR()">توليد QR لبيانات الزيارة</button>
+      <button type="button" class="btn-yel" onclick="exportFullPDF()">طباعة / تصدير PDF</button>
+      <button type="button" class="btn-yel" onclick="sendWhatsApp()">إرسال التقييم عبر واتساب</button>
+      <button type="button" class="btn-bad" onclick="resetForm()">إعادة تعيين النموذج</button>
+    </div>
+  </form>
+</div>
+<div id="toast"></div>
+<p style="text-align:center; color:gray; font-size:14px; margin:18px 0 2px 0;">
+  جميع حقوق التنفيذ والتصميم محفوظة لمصطفى بوحسن &copy; 2025
+</p>
+<script>
+function changeLogo(event) {
+  var inp = event.target;
+  if (inp.files && inp.files[0]) {
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      document.getElementById('schoolLogo').src = e.target.result;
+      localStorage.setItem('schoolLogo', e.target.result);
+    }
+    reader.readAsDataURL(inp.files[0]);
+  }
+}
+document.addEventListener('DOMContentLoaded', function () {
+  renderCriteria();
+  colorScoreInputs();
+  document.getElementById('eduName').addEventListener('input', function () { localStorage.setItem('eduName', this.value); });
+  document.getElementById('schoolName').addEventListener('input', function () { localStorage.setItem('schoolName', this.value); });
+  document.getElementById('schoolDeputy').addEventListener('input', function () { localStorage.setItem('schoolDeputy', this.value); });
+  document.getElementById('schoolManager').addEventListener('input', function () { localStorage.setItem('schoolManager', this.value); });
+  enableSignature('signTeacher');
+  enableSignature('signVisitor');
+});
+
+const criteriaData = [
+  {label:"تهيئة الدرس",subs:[
+    {text:"تهيئة الطلاب نفسيًا وذهنيًا",witness:true,desc:"أنشطة تمهيدية تدعم انخراط الطلاب ذهنياً ونفسياً."},
+    {text:"استخدام وسائل جذب وتشويق",witness:true,desc:"طرق مبتكرة لجذب الانتباه مثل قصة أو صورة أو تجربة."},
+    {text:"الربط بين الدرس وحياة الطلاب",witness:false,desc:"ربط المحتوى بمواقف الحياة اليومية للطلاب."}
+  ]},
+  {label:"إدارة الصف",subs:[
+    {text:"الانضباط وتنظيم الفصل",witness:false,desc:"تنظيم الصف وتحفيز السلوك الإيجابي والانضباط."},
+    {text:"توزيع الأدوار بفعالية",witness:true,desc:"منح الطلاب أدوار لتنمية روح المبادرة."},
+    {text:"التفاعل مع المواقف المفاجئة",witness:false,desc:"إدارة اللحظات غير متوقعة بحكمة وثبات."}
+  ]},
+  {label:"توظيف الوسائل التعليمية",subs:[
+    {text:"استخدام وسائل حديثة ملائمة",witness:true,desc:"تقنيات تعليم جديدة وفاعلة (ذكية، رقمية، واقعية...)."},
+    {text:"دمج التقنية وأدوات العرض",witness:true,desc:"استخدام العروض الذكية أو تطبيقات حديثة في الدرس."},
+    {text:"استخدام مصادر حسية وبصرية",witness:false,desc:"تصوير، عينات، فيديو، أو مجسمات ملموسة."}
+  ]},
+  {label:"تفعيل التعليم النشط",subs:[
+    {text:"تنويع النشاطات والأساليب",witness:true,desc:"تعدد الأساليب (عمل جماعي، لعب أدوار، مناقشات...)."},
+    {text:"تقديم تدريبات عملية للطلاب",witness:true,desc:"مهام وتدريبات تطبيقية مباشرة لتحقيق التعلم الفعلي."},
+    {text:"تشجيع الحوار والعمل الجماعي",witness:false,desc:"دعم النقاش البناء وروح التعاون بين الطلاب."}
+  ]},
+  {label:"تفاعل الطلاب",subs:[
+    {text:"مشاركة جميع الطلبة بالدرس",witness:false,desc:"حرص المعلم على تغطية الجميع في الأسئلة والأنشطة."},
+    {text:"تشجيع المبادرات والإنجازات الفردية",witness:true,desc:"تحفيز الإبداع والتميز الفردي للطلاب."},
+    {text:"طرح أسئلة محفزة ومحاورة فعالة",witness:false,desc:"استخدام الأسئلة الفاعلة التي تعزز التفكير."}
+  ]},
+  {label:"إدارة الوقت",subs:[
+    {text:"توزيع الوقت على فقرات الدرس",witness:false,desc:"تنظيم وقت الحصة لتحقيق أقصى استفادة."},
+    {text:"عدم الإطالة غير الضرورية",witness:false,desc:"الحفاظ على سياق الدرس دون تشتيت أو إطالة."},
+    {text:"تخصيص وقت للتقييم الذاتي",witness:true,desc:"منح الطلاب لحظة لمراجعة واستعراض تعلمهم."}
+  ]},
+  {label:"الأدوات المساندة في عملية التعليم والتعلم",subs:[
+    {text:"أدوات تحليل الأداء والاختبارات التشخيصية والمتابعة الدورية للتحصيل الدراسي للطلاب (أوراق عمل، تقارير)",witness:true,desc:"استخدام الاختبارات السريعة والتقارير لمتابعة مستوى الطلاب."},
+    {text:"المنصات التعليمية الرقمية (مثل منصة مدرستي) وتقديم الواجبات والتواصل مع الطلاب وأولياء الأمور",witness:true,desc:"تفعيل استخدام المنصات وتواصل فعال مع الطلاب والأهل."},
+    {text:"برامج تدريبية للمعلمين، أو جلسات تبادل خبرات تطويرية بين الزملاء (شركة المجتمع المهني)",witness:true,desc:"سعي المعلم لتطوير ذاته وتبادل الخبرات مع الزملاء."},
+    {text:"وسائل التواصل مع أولياء الأمور (رسائل، اجتماعات أو أنظمة إلكترونية)",witness:false,desc:"اتصال مستمر وفعال مع ولي الأمر لدعم الطالب."},
+    {text:"تحليل نتائج التعلم (أدوات رقمية أو ورقية لتحليل النتائج واتخاذ قرارات علاجية)",witness:true,desc:"مواكبة الأداء وتصميم خطط علاجية عند الحاجة."},
+    {text:"توظيف كتاب الطالب وربط المقررات والأنشطة والوسائل التعليمية بالكتاب المدرسي",witness:false,desc:"دمج الأنشطة والوسائل بمحتوى الكتاب المدرسي."}
+  ]}
+];
+
+function renderCriteria(){
+  let html='';
+  criteriaData.forEach((c, i)=>{
+    html+=`<div class="criteria-item">
+      <div class="criteria-label">${c.label}</div>
+      <ul class="subs-list">
+        ${c.subs.map((s,j)=>`<li>
+          ${s.text}
+          <br>
+          <span style="color:#1976d2;font-size:13px;margin-right:15px;">${s.desc}</span>
+          <span style="margin-right:8px;font-weight:bold;display:inline-flex;align-items:center;">
+            <span class="score-dot" id="dot${i}_${j}" style="background:#d4f8e5; border-color:#1a7e3a"></span>
+            درجة:
+            <input type="number" min="1" max="5" id="score${i}_${j}" style="width:38px" value="5" onchange="updateProgress(); colorScoreInputs();">
+          </span>
+          ${s.witness?('<span class="shahid-inp">[شاهد: <input type="file" id="witness'+i+'_'+j+'" accept="image/*,application/pdf"></span>]'):""}
+        </li>`).join('')}
+      </ul>
+      </div>`;
+  });
+  document.getElementById('criteriaBlock').innerHTML=html;
+  colorScoreInputs();
+}
+
+function colorScoreInputs() {
+  document.querySelectorAll('input[type="number"][id*="score"]').forEach(inp => {
+    let v = parseInt(inp.value), dotId = "dot"+inp.id.replace("score","");
+    if (v >= 4) {
+      inp.style.background="#d4f8e5"; inp.style.color="#1a7e3a";
+      document.getElementById(dotId).style.background="#4ecc71";
+      document.getElementById(dotId).style.borderColor="#1a7e3a";
+    } else if (v == 3) {
+      inp.style.background="#fff6cc"; inp.style.color="#996a00";
+      document.getElementById(dotId).style.background="#fff13c";
+      document.getElementById(dotId).style.borderColor="#e2bf00";
+    } else {
+      inp.style.background="#ffe5e5"; inp.style.color="#c00";
+      document.getElementById(dotId).style.background="#fd5c5c";
+      document.getElementById(dotId).style.borderColor="#d32f2f";
+    }
+  });
+}
+
+function updateProgress(){
+  var totalFields = 8;
+  var filled = 0;
+  ['teacherName','visitorName','visitDate','className','lessonTitle','subject','visitType'].forEach(function(id){if(document.getElementById(id).value!="") filled++;});
+  var scoreInputs = document.querySelectorAll('input[type="number"][id^="score"]');
+  scoreInputs.forEach(function(inp){if(inp.value!="") filled++; totalFields++;});
+  var percent = Math.round((filled / totalFields)*100);
+  document.getElementById('progressInner').style.width = percent + "%";
+  document.getElementById('progressText').textContent = percent + "% مكتمل";
+}
+document.addEventListener('input', updateProgress);
+
+function generateQR() {
+  var txt = "زيارة صفية ذكية\n";
+  txt += "المعلم:" + (document.getElementById("teacherName").value) + "\n";
+  txt += "الزائر:" + (document.getElementById("visitorName").value) + "\n";
+  txt += "تاريخ:" + (document.getElementById("visitDate").value) + "\n";
+  txt += "الفصل:" + (document.getElementById("className").value) + "\n";
+  txt += "عنوان:" + (document.getElementById("lessonTitle").value) + "\n";
+  var qr = new QRious({value: txt,size:140});
+  var qrWrap = document.getElementById("qrWrap");
+  qrWrap.innerHTML = "";
+  qrWrap.appendChild(qr.image);
+}
+function exportFullPDF(){
+  var element = document.getElementById("mainContainer");
+  html2pdf().from(element).save("زيارة صفية.pdf");
+}
+function sendWhatsApp() {
+  var msg = "تقييم زيارة صفية: المعلم " + document.getElementById("teacherName").value + "\n";
+  msg += "الزائر: " + document.getElementById("visitorName").value + "\n";
+  msg += "تاريخ: " + document.getElementById("visitDate").value + "\n";
+  var url = "https://wa.me/?text=" + encodeURIComponent(msg);
+  window.open(url, "_blank");
+}
+function resetForm() {
+  document.getElementById("visitForm").reset();
+  document.getElementById("qrWrap").innerHTML = "";
+  updateProgress();
+}
+function enableSignature(canvasId){
+  var canvas = document.getElementById(canvasId), ctx = canvas.getContext('2d'), drawing = false;
+  canvas.onmousedown = function(e){drawing=true;ctx.beginPath();}
+  canvas.onmouseup = function(){drawing=false;}
+  canvas.onmousemove = function(e){
+    if(!drawing) return;
+    var rect = canvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
+    ctx.lineTo(x, y);ctx.stroke();ctx.beginPath();ctx.moveTo(x, y);
+  }
+}
+function clearSignature(id){var canvas=document.getElementById(id);canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);}
+</script>
+</body>
+</html>
